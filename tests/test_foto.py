@@ -33,3 +33,19 @@ def test_foto_grande_e_reduzida_e_continua_igual():
 def test_arquivo_invalido():
     with pytest.raises(ValueError):
         decodificar(b"nao e imagem")
+
+
+def test_recusa_arquivo_grande_demais():
+    with pytest.raises(ValueError, match="10 MB"):
+        decodificar(b"0" * (10 * 1024 * 1024 + 1))
+
+
+def test_recusa_resolucao_gigante():
+    import io
+
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("L", (9000, 9000)).save(buf, "PNG")  # 81 MP, pequeno em bytes
+    with pytest.raises(ValueError, match="resolução"):
+        decodificar(buf.getvalue())

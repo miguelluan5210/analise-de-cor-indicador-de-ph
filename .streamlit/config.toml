@@ -13,3 +13,8 @@ showSidebarNavigation = false
 
 [browser]
 gatherUsageStats = false
+
+[server]
+# a foto chega já reduzida pela câmera (até 1600 px); 10 MB cobre com folga
+maxUploadSize = 10
+maxMessageSize = 15

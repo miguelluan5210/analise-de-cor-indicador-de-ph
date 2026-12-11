@@ -4,11 +4,13 @@ Não muda nenhuma regra: segmentação, correção de iluminação, CIELAB e
 estimativa são as funções do pacote, chamadas na mesma ordem de antes.
 """
 
+import io
 from dataclasses import dataclass
 
 import cv2
 import numpy as np
 import pandas as pd
+from PIL import Image, UnidentifiedImageError
 
 from .cor import angulo_de_matiz, cor_mediana, rgb_para_lab
 from .estimativa import Estimativa, curva_de_referencia, estimar_ph
@@ -16,6 +18,8 @@ from .iluminacao import corrigir, ganhos_do_fundo, mascara_fundo
 from .segmentacao import Regiao, regioes_da_foto
 
 LADO_MAX = 700  # px: as fotos de referência têm esse tamanho, e os parâmetros foram ajustados pra ele
+LIMITE_BYTES = 10 * 1024 * 1024  # 10 MB: foto de celular cabe com folga
+LIMITE_PIXELS = 40_000_000  # 40 MP: barra imagem gigante antes de abrir (evita estourar a memória)
 
 
 @dataclass
@@ -38,6 +42,15 @@ class ResultadoFoto:
 
 def decodificar(dados: bytes) -> np.ndarray:
     """Bytes de JPG/PNG/WebP para BGR, reduzido pro tamanho das fotos de referência."""
+    if len(dados) > LIMITE_BYTES:
+        raise ValueError("a foto passa de 10 MB")
+    try:
+        with Image.open(io.BytesIO(dados)) as cabecalho:  # lê só o tamanho, sem abrir a imagem
+            largura, altura = cabecalho.size
+    except (UnidentifiedImageError, OSError) as erro:
+        raise ValueError("não consegui abrir a imagem (use JPG ou PNG)") from erro
+    if largura * altura > LIMITE_PIXELS:
+        raise ValueError("a foto tem resolução grande demais")
     img = cv2.imdecode(np.frombuffer(dados, np.uint8), cv2.IMREAD_COLOR)
     if img is None:
         raise ValueError("não consegui abrir a imagem (use JPG ou PNG)")
