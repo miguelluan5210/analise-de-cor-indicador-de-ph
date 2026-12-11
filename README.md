@@ -2,11 +2,11 @@
 
 [![testes](https://github.com/miguelluan5210/analise-de-cor-indicador-de-ph/actions/workflows/testes.yml/badge.svg)](https://github.com/miguelluan5210/analise-de-cor-indicador-de-ph/actions/workflows/testes.yml)
 
-Medição da cor de um indicador ácido-base natural de cúrcuma a partir das fotos dos testes, com **Python** (OpenCV, pandas, NumPy, Matplotlib). O código separa o papel indicador e o tubo em cada foto, corrige a iluminação pelo fundo branco, mede a cor no CIELAB e relaciona o ângulo de matiz com o pH de cada amostra.
+Medição da cor de um indicador ácido-base natural de cúrcuma a partir das fotos dos testes, com **Python** (OpenCV, pandas, NumPy, Matplotlib). O código separa o papel indicador e o tubo em cada foto, corrige a iluminação pelo fundo branco, mede a cor no CIELAB e relaciona o ângulo de matiz com o pH de cada amostra. Uma interface em **Streamlit** recebe uma foto nova, pelo arquivo ou pela câmera do celular, e mostra o pH aproximado.
 
 > As fotos são do trabalho de extensão de Química Orgânica Reacional (Química Industrial, UNISO) que fiz em grupo. A análise em Python é minha.
 
-**In English:** Colour analysis of a natural turmeric pH indicator from photos of the lab tests, in Python (OpenCV, pandas, NumPy, Matplotlib). The code segments the indicator paper and the test tube in each photo, corrects the lighting using the white background, measures colour in CIELAB (hue angle and CIEDE2000) and relates it to the pH of each sample. Packaged, tested against published reference values and run in CI.
+**In English:** Colour analysis of a natural turmeric pH indicator from photos of the lab tests, in Python (OpenCV, pandas, NumPy, Matplotlib). The code segments the indicator paper and the test tube in each photo, corrects the lighting using the white background, measures colour in CIELAB (hue angle and CIEDE2000) and relates it to the pH of each sample. A Streamlit app takes a new photo, from a file or the phone camera, and returns an approximate pH. Packaged, tested against published reference values and run in CI.
 
 ![Matiz × pH](resultados/figuras/02_matiz_vs_ph.png)
 
@@ -23,6 +23,7 @@ Transformar uma observação de olho ("ficou alaranjado") num número comparáve
 ## Sumário
 
 - [Resultado](#resultado)
+- [Interface](#interface)
 - [Como funciona](#como-funciona)
 - [Como rodar](#como-rodar)
 - [Qualidade do código](#qualidade-do-código)
@@ -52,6 +53,26 @@ Valores depois da correção de iluminação. A cor bruta de cada foto também e
 - No bicarbonato (pH 8,3) o matiz cai pra 76° a 83°, o começo da viragem, dentro da faixa de 7,5 a 9 descrita na literatura.
 - No sabão chega em 45° a 47°, vermelho-alaranjado, a maior mudança de cor (ΔE00 de 42,5 no papel).
 - O leite de magnésia ficou menos vermelho que o sabão, o mesmo que a gente viu a olho no trabalho. A correção de iluminação mudou o matiz em no máximo 2,9° em todas as fotos, então a diferença não vem do balanço de branco da câmera. Com uma foto por amostra e o pH medido só com fita, não dá pra apontar a causa a partir daqui.
+
+## Interface
+
+Envie uma foto ou use a câmera do celular. O app mostra as regiões que mediu, a cor corrigida, o matiz e o pH aproximado de cada parte, e marca a foto na curva de referência.
+
+<img src="assets/interface.png" width="560" alt="Interface com a foto do teste, o pH aproximado e o gráfico">
+
+Como o pH é estimado (`estimativa.py`):
+
+- A curva de referência é a das 6 fotos do trabalho, uma pro papel e outra pro tubo.
+- Do ácido ao neutro a cúrcuma fica amarela, então nessa faixa o app não dá número: responde "pH até ~7".
+- Entre o último ponto amarelo e o mais vermelho (pH 7 a 9,5), o pH é interpolado na curva.
+- Mais vermelho que o ponto de pH 9,5, responde "pH ~9,5 ou mais". O leite de magnésia fica fora da curva, porque depois dele a cor volta a ficar menos vermelha e a mesma cor teria dois pHs.
+
+```bash
+pip install -e ".[app]"
+streamlit run app.py
+```
+
+No celular, o botão de enviar arquivo abre a câmera traseira direto.
 
 ## Como funciona
 
@@ -92,14 +113,15 @@ python -m indicador --dados outra_pasta --saida outra_saida
 
 ```bash
 pip install -e ".[dev]"
-pytest -q          # 21 testes
+pytest -q          # 37 testes
 ruff check src tests
 ```
 
 - **CIEDE2000** conferido contra os pares de teste publicados por Sharma, Wu e Dalal (2005), com tolerância de 0,0001.
 - **CIELAB** conferido em branco, preto e no vermelho sRGB.
 - **Segmentação e correção** testadas em imagens sintéticas: papel e tubo nas posições certas, erro quando falta região, fundo amarelado que volta a ser neutro e foto neutra que não muda.
-- **Ponta a ponta:** roda com as fotos do trabalho e confere as saídas.
+- **Estimativa de pH:** os pontos de referência voltam no próprio pH, o amarelo não vira número e o pH cresce conforme a cor avermelha.
+- **Ponta a ponta:** roda com as fotos do trabalho e confere as saídas, e a interface abre sem erro.
 - O GitHub Actions roda lint, formatação e testes a cada push.
 
 ## Limitações
@@ -109,22 +131,27 @@ ruff check src tests
 - A correção usa o fundo como referência de branco, mas não substitui um cartão de cor: ela corrige o balanço de branco, não a resposta de cor da câmera. Ela também só reconhece fundo levemente tingido (saturação abaixo de 40 em 255).
 - A cor do tubo depende da espessura do líquido, da concentração e da turbidez (o leite de magnésia é uma suspensão e o sabão forma espuma), então papel e tubo não são comparáveis entre si. A comparação vale entre amostras, na mesma parte.
 - No leite de magnésia, o papel tem uma faixa mais amarela no alto, perto da pinça, que entra na medição do papel.
-- A regra "papel à esquerda, tubo à direita" vale pro enquadramento dessas fotos.
+- A regra "papel à esquerda, tubo à direita" vale pro enquadramento dessas fotos. Na interface, uma foto com uma região só é medida como amostra única.
+- O pH da interface é uma estimativa com 6 pontos de referência. Serve pra mostrar o método, não pra substituir fita ou pHmetro.
 
 ## Estrutura do repositório
 
 ```
 ├── README.md
+├── app.py                      interface (Streamlit)
 ├── pyproject.toml              dependências, ferramentas e linha de comando
+├── requirements.txt            usado pra publicar a interface
 ├── src/indicador/
 │   ├── config.py               limiares da segmentação
 │   ├── segmentacao.py          papel e tubo em cada foto
 │   ├── iluminacao.py           correção pelo fundo branco
 │   ├── cor.py                  CIELAB, matiz, CIE76 e CIEDE2000
+│   ├── estimativa.py           curva de referência e pH aproximado
 │   ├── analise.py              medição de todas as amostras
 │   ├── graficos.py             figuras
 │   └── __main__.py             python -m indicador
-├── tests/                      21 testes (pytest)
+├── tests/                      37 testes (pytest)
+├── assets/                     imagem da interface
 ├── .github/workflows/          integração contínua
 ├── data/
 │   ├── amostras.csv            amostra, arquivo e pH aproximado
