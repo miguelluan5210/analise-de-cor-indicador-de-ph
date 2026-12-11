@@ -71,8 +71,8 @@ O passo a passo com as figuras está no notebook [`notebooks/analise.ipynb`](not
 ## Como rodar
 
 ```bash
-pip install -r requirements.txt
-python analise.py
+pip install -e .
+python -m indicador
 ```
 
 ## Limitações
