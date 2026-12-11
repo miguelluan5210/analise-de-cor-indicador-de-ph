@@ -40,3 +40,54 @@ def angulo_de_matiz(lab) -> float:
 def delta_e76(lab1, lab2) -> float:
     """Diferença de cor CIE76 (distância euclidiana no Lab)."""
     return float(np.linalg.norm(np.asarray(lab1, float) - np.asarray(lab2, float)))
+
+
+def delta_e00(lab1, lab2, kl: float = 1, kc: float = 1, kh: float = 1) -> float:
+    """Diferença de cor CIEDE2000 (Sharma, Wu e Dalal, 2005)."""
+    l1, a1, b1 = (float(v) for v in lab1)
+    l2, a2, b2 = (float(v) for v in lab2)
+    c1, c2 = np.hypot(a1, b1), np.hypot(a2, b2)
+    cm = (c1 + c2) / 2
+    g = 0.5 * (1 - np.sqrt(cm**7 / (cm**7 + 25**7)))
+    a1p, a2p = (1 + g) * a1, (1 + g) * a2
+    c1p, c2p = np.hypot(a1p, b1), np.hypot(a2p, b2)
+    h1p = np.degrees(np.arctan2(b1, a1p)) % 360 if c1p else 0.0
+    h2p = np.degrees(np.arctan2(b2, a2p)) % 360 if c2p else 0.0
+
+    dl, dc = l2 - l1, c2p - c1p
+    if c1p * c2p == 0:
+        dhp = 0.0
+    elif abs(h2p - h1p) <= 180:
+        dhp = h2p - h1p
+    else:
+        dhp = h2p - h1p - 360 if h2p > h1p else h2p - h1p + 360
+    dh = 2 * np.sqrt(c1p * c2p) * np.sin(np.radians(dhp / 2))
+
+    lm, cmp_ = (l1 + l2) / 2, (c1p + c2p) / 2
+    if c1p * c2p == 0:
+        hm = h1p + h2p
+    elif abs(h1p - h2p) <= 180:
+        hm = (h1p + h2p) / 2
+    else:
+        hm = (h1p + h2p + 360) / 2 if h1p + h2p < 360 else (h1p + h2p - 360) / 2
+    t = (
+        1
+        - 0.17 * np.cos(np.radians(hm - 30))
+        + 0.24 * np.cos(np.radians(2 * hm))
+        + 0.32 * np.cos(np.radians(3 * hm + 6))
+        - 0.20 * np.cos(np.radians(4 * hm - 63))
+    )
+    sl = 1 + 0.015 * (lm - 50) ** 2 / np.sqrt(20 + (lm - 50) ** 2)
+    sc = 1 + 0.045 * cmp_
+    sh = 1 + 0.015 * cmp_ * t
+    rt = (
+        -2 * np.sqrt(cmp_**7 / (cmp_**7 + 25**7)) * np.sin(np.radians(60 * np.exp(-(((hm - 275) / 25) ** 2))))
+    )
+    return float(
+        np.sqrt(
+            (dl / (kl * sl)) ** 2
+            + (dc / (kc * sc)) ** 2
+            + (dh / (kh * sh)) ** 2
+            + rt * (dc / (kc * sc)) * (dh / (kh * sh))
+        )
+    )

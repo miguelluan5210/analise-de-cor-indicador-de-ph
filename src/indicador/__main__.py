@@ -22,9 +22,13 @@ def main(argv=None):
 
     df.round(2).to_csv(args.saida / "cores.csv", index=False)
     graficos.regioes_medidas(regioes, figuras / "01_regioes_medidas.png")
-    graficos.matiz_vs_ph(df, figuras / "02_matiz_vs_ph.png")
-    graficos.paleta(df, figuras / "03_paleta.png")
-    print(df[["amostra", "ph_aproximado", "parte", "matiz_graus"]].round(1).to_string(index=False))
+    graficos.matiz_vs_ph(df, figuras / "02_matiz_vs_ph.png", prefixo="c")
+    graficos.paleta(df, figuras / "03_paleta.png", prefixo="c")
+    print(
+        df[["amostra", "ph_aproximado", "parte", "matiz_bruto", "matiz_graus", "delta_e00_vs_acido"]]
+        .round(1)
+        .to_string(index=False)
+    )
 
 
 if __name__ == "__main__":

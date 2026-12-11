@@ -6,6 +6,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 FAIXA_VIRAGEM = (7.5, 9.0)  # Bernabé-Pineda et al. (2004); García-Elizalde (2021)
@@ -14,14 +15,17 @@ CORES_CAIXA = {"papel": "#DC2828", "tubo": "#113CEA"}
 
 def regioes_medidas(regioes: dict, arquivo: Path):
     fig, eixos = plt.subplots(1, len(regioes), figsize=(2.4 * len(regioes), 3.4))
-    for ax, (nome, (img, partes)) in zip(eixos, regioes.items(), strict=True):
+    for ax, (nome, (img, partes, fundo)) in zip(eixos, regioes.items(), strict=True):
         ax.imshow(img)
+        ax.imshow(np.ma.masked_where(~fundo, fundo), cmap="Greens", alpha=0.35, vmin=0, vmax=1)
         for parte, reg in partes.items():
             x, y, w, h = reg.caixa
             ax.add_patch(plt.Rectangle((x, y), w, h, fill=False, lw=2, ec=CORES_CAIXA[parte]))
         ax.set_title(nome, fontsize=9)
         ax.axis("off")
-    fig.suptitle("Regiões medidas: papel (vermelho) e tubo (azul)", fontsize=11)
+    fig.suptitle(
+        "Regiões medidas: papel (vermelho), tubo (azul) e fundo usado na correção (verde)", fontsize=11
+    )
     fig.tight_layout()
     fig.savefig(arquivo, dpi=150)
     plt.close(fig)
