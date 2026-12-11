@@ -1,12 +1,14 @@
 # Análise de Cor de Indicador de pH · Python
 
-[![testes](https://github.com/miguelluan5210/analise-de-cor-indicador-de-ph/actions/workflows/testes.yml/badge.svg)](https://github.com/miguelluan5210/analise-de-cor-indicador-de-ph/actions/workflows/testes.yml)
+[![testes](https://github.com/miguelluan5210/analise-de-cor-indicador-de-ph/actions/workflows/testes.yml/badge.svg)](https://github.com/miguelluan5210/analise-de-cor-indicador-de-ph/actions/workflows/testes.yml) [![app](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://indicador-ph.streamlit.app/)
+
+**Testar o app no celular:** [indicador-ph.streamlit.app](https://indicador-ph.streamlit.app/)
 
 Medição da cor de um indicador ácido-base natural de cúrcuma a partir das fotos dos testes, com **Python** (OpenCV, pandas, NumPy, Matplotlib). O código separa o papel indicador e o tubo em cada foto, corrige a iluminação pelo fundo branco, mede a cor no CIELAB e relaciona o ângulo de matiz com o pH de cada amostra. Um app em **Streamlit** usa a câmera do celular como instrumento: captura a foto do papel indicador e mostra o pH aproximado numa escala de 0 a 14.
 
 > As fotos são do trabalho de extensão de Química Orgânica Reacional (Química Industrial, UNISO) que fiz em grupo. A análise em Python é minha.
 
-**In English:** Colour analysis of a natural turmeric pH indicator from photos of the lab tests, in Python (OpenCV, pandas, NumPy, Matplotlib). The code segments the indicator paper and the test tube in each photo, corrects the lighting using the white background, measures colour in CIELAB (hue angle and CIEDE2000) and relates it to the pH of each sample. A Streamlit app uses the phone camera as the instrument: live preview with a framing guide, capture and review, then an approximate pH on a 0–14 scale. Packaged, tested against published reference values and run in CI.
+**In English:** [Live app](https://indicador-ph.streamlit.app/). Colour analysis of a natural turmeric pH indicator from photos of the lab tests, in Python (OpenCV, pandas, NumPy, Matplotlib). The code segments the indicator paper and the test tube in each photo, corrects the lighting using the white background, measures colour in CIELAB (hue angle and CIEDE2000) and relates it to the pH of each sample. A Streamlit app uses the phone camera as the instrument: live preview with a framing guide, capture and review, then an approximate pH on a 0–14 scale. Packaged, tested against published reference values and run in CI.
 
 ![Matiz × pH](resultados/figuras/02_matiz_vs_ph.png)
 
@@ -61,6 +63,8 @@ Valores depois da correção de iluminação. A cor bruta de cada foto também e
 A câmera é o instrumento: você aponta pro papel indicador, captura, confere a foto e o app lê o pH, sem depender do olho.
 
 ![Telas do app: início, câmera e resultado](assets/interface.png)
+
+O app está no ar em **[indicador-ph.streamlit.app](https://indicador-ph.streamlit.app/)**. Abra no celular e permita a câmera.
 
 - **Câmera ao vivo** (traseira por padrão), com moldura que mostra onde ficam o papel e o tubo, dica de luz, botão de captura, troca de câmera e lanterna quando o aparelho tem.
 - **Revisão antes de analisar:** depois de capturar, dá pra repetir ou confirmar.
