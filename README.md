@@ -2,11 +2,11 @@
 
 [![testes](https://github.com/miguelluan5210/analise-de-cor-indicador-de-ph/actions/workflows/testes.yml/badge.svg)](https://github.com/miguelluan5210/analise-de-cor-indicador-de-ph/actions/workflows/testes.yml)
 
-Medição da cor de um indicador ácido-base natural de cúrcuma a partir das fotos dos testes, com **Python** (OpenCV, pandas, NumPy, Matplotlib). O código separa o papel indicador e o tubo em cada foto, corrige a iluminação pelo fundo branco, mede a cor no CIELAB e relaciona o ângulo de matiz com o pH de cada amostra. Uma interface em **Streamlit** recebe uma foto nova, pelo arquivo ou pela câmera do celular, e mostra o pH aproximado.
+Medição da cor de um indicador ácido-base natural de cúrcuma a partir das fotos dos testes, com **Python** (OpenCV, pandas, NumPy, Matplotlib). O código separa o papel indicador e o tubo em cada foto, corrige a iluminação pelo fundo branco, mede a cor no CIELAB e relaciona o ângulo de matiz com o pH de cada amostra. Um app em **Streamlit** usa a câmera do celular como instrumento: captura a foto do papel indicador e mostra o pH aproximado numa escala de 0 a 14.
 
 > As fotos são do trabalho de extensão de Química Orgânica Reacional (Química Industrial, UNISO) que fiz em grupo. A análise em Python é minha.
 
-**In English:** Colour analysis of a natural turmeric pH indicator from photos of the lab tests, in Python (OpenCV, pandas, NumPy, Matplotlib). The code segments the indicator paper and the test tube in each photo, corrects the lighting using the white background, measures colour in CIELAB (hue angle and CIEDE2000) and relates it to the pH of each sample. A Streamlit app takes a new photo, from a file or the phone camera, and returns an approximate pH. Packaged, tested against published reference values and run in CI.
+**In English:** Colour analysis of a natural turmeric pH indicator from photos of the lab tests, in Python (OpenCV, pandas, NumPy, Matplotlib). The code segments the indicator paper and the test tube in each photo, corrects the lighting using the white background, measures colour in CIELAB (hue angle and CIEDE2000) and relates it to the pH of each sample. A Streamlit app uses the phone camera as the instrument: live preview with a framing guide, capture and review, then an approximate pH on a 0–14 scale. Packaged, tested against published reference values and run in CI.
 
 ![Matiz × pH](resultados/figuras/02_matiz_vs_ph.png)
 
@@ -56,23 +56,30 @@ Valores depois da correção de iluminação. A cor bruta de cada foto também e
 
 ## Interface
 
-Envie uma foto ou use a câmera do celular. O app mostra as regiões que mediu, a cor corrigida, o matiz e o pH aproximado de cada parte, e marca a foto na curva de referência.
+A câmera é o instrumento: você aponta pro papel indicador, captura, confere a foto e o app lê o pH, sem depender do olho.
 
-<img src="assets/interface.png" width="560" alt="Interface com a foto do teste, o pH aproximado e o gráfico">
+![Telas do app: início, câmera e resultado](assets/interface.png)
 
-Como o pH é estimado (`estimativa.py`):
+- **Câmera ao vivo** (traseira por padrão), com moldura que mostra onde ficam o papel e o tubo, dica de luz, botão de captura, troca de câmera e lanterna quando o aparelho tem.
+- **Revisão antes de analisar:** depois de capturar, dá pra repetir ou confirmar.
+- **Galeria** como alternativa, e telas próprias pra permissão negada e câmera indisponível.
+- **Resultado:** pH em destaque, escala de 0 a 14 com o ponto ou a faixa, classificação (ácido ou neutro, levemente alcalino, alcalino), cor medida, leitura do tubo, se a correção de luz foi aplicada e aviso quando papel e tubo discordam.
+- **Erro de leitura:** quando não acha o indicador, explica o que ajustar e volta pra câmera.
+- Funciona no celular, tablet e computador, com layout próprio pra cada largura.
+
+Como o pH é estimado (`estimativa.py`, sem mudança pela interface):
 
 - A curva de referência é a das 6 fotos do trabalho, uma pro papel e outra pro tubo.
-- Do ácido ao neutro a cúrcuma fica amarela, então nessa faixa o app não dá número: responde "pH até ~7".
+- Do ácido ao neutro a cúrcuma fica amarela, então nessa faixa o app não dá número: mostra "≤ 7" e destaca a faixa de 0 a 7 na escala.
 - Entre o último ponto amarelo e o mais vermelho (pH 7 a 9,5), o pH é interpolado na curva.
-- Mais vermelho que o ponto de pH 9,5, responde "pH ~9,5 ou mais". O leite de magnésia fica fora da curva, porque depois dele a cor volta a ficar menos vermelha e a mesma cor teria dois pHs.
+- Mais vermelho que o ponto de pH 9,5, mostra "≥ 9,5". O leite de magnésia fica fora da curva, porque depois dele a cor volta a ficar menos vermelha e a mesma cor teria dois pHs.
 
 ```bash
 pip install -e ".[app]"
 streamlit run app.py
 ```
 
-No celular, o botão de enviar arquivo abre a câmera traseira direto.
+A câmera do navegador só funciona em endereço seguro (https) ou em `localhost`.
 
 ## Como funciona
 
@@ -113,7 +120,7 @@ python -m indicador --dados outra_pasta --saida outra_saida
 
 ```bash
 pip install -e ".[dev]"
-pytest -q          # 37 testes
+pytest -q          # 44 testes
 ruff check src tests
 ```
 
@@ -121,7 +128,8 @@ ruff check src tests
 - **CIELAB** conferido em branco, preto e no vermelho sRGB.
 - **Segmentação e correção** testadas em imagens sintéticas: papel e tubo nas posições certas, erro quando falta região, fundo amarelado que volta a ser neutro e foto neutra que não muda.
 - **Estimativa de pH:** os pontos de referência voltam no próprio pH, o amarelo não vira número e o pH cresce conforme a cor avermelha.
-- **Ponta a ponta:** roda com as fotos do trabalho e confere as saídas, e a interface abre sem erro.
+- **Ponta a ponta:** roda com as fotos do trabalho e confere as saídas.
+- **App:** abre na tela inicial, o botão leva pra câmera, e a escala marca o ponto ou a faixa certos.
 - O GitHub Actions roda lint, formatação e testes a cada push.
 
 ## Limitações
@@ -138,7 +146,12 @@ ruff check src tests
 
 ```
 ├── README.md
-├── app.py                      interface (Streamlit)
+├── app.py                      app (Streamlit): fluxo início → câmera → resultado
+├── interface/
+│   ├── camera/index.html       câmera ao vivo, captura, revisão e galeria
+│   ├── componentes.py          escala de pH, resultado e textos
+│   └── estilo.css              identidade visual
+├── .streamlit/config.toml      tema
 ├── pyproject.toml              dependências, ferramentas e linha de comando
 ├── requirements.txt            usado pra publicar a interface
 ├── src/indicador/
@@ -147,11 +160,12 @@ ruff check src tests
 │   ├── iluminacao.py           correção pelo fundo branco
 │   ├── cor.py                  CIELAB, matiz, CIE76 e CIEDE2000
 │   ├── estimativa.py           curva de referência e pH aproximado
+│   ├── foto.py                 análise de uma foto avulsa (usada pelo app)
 │   ├── analise.py              medição de todas as amostras
 │   ├── graficos.py             figuras
 │   └── __main__.py             python -m indicador
-├── tests/                      37 testes (pytest)
-├── assets/                     imagem da interface
+├── tests/                      44 testes (pytest)
+├── assets/                     telas do app
 ├── .github/workflows/          integração contínua
 ├── data/
 │   ├── amostras.csv            amostra, arquivo e pH aproximado

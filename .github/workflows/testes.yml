@@ -13,6 +13,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e ".[dev,app]"
-      - run: ruff check src tests app.py
-      - run: ruff format --check src tests app.py
+      - run: ruff check src tests app.py interface
+      - run: ruff format --check src tests app.py interface
       - run: pytest -q
