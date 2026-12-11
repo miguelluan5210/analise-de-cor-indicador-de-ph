@@ -37,3 +37,18 @@ def segmentar(img_bgr: np.ndarray, p: Parametros = PADRAO) -> dict[str, Regiao]:
         nome: Regiao(nome, rotulos == i, tuple(int(v) for v in stats[i, :4]))
         for nome, i in (("papel", esquerda), ("tubo", direita))
     }
+
+
+def regioes_da_foto(img_bgr: np.ndarray, p: Parametros = PADRAO, area_min: int = 1500) -> dict[str, Regiao]:
+    """Pra foto avulsa: papel e tubo se houver duas regiões, ou uma "amostra" só.
+
+    Regiões menores que area_min px (respingo, reflexo) são ignoradas.
+    """
+    n, rotulos, stats, _ = cv2.connectedComponentsWithStats(mascara_colorida(img_bgr, p).astype(np.uint8))
+    grandes = [i for i in range(1, n) if stats[i, cv2.CC_STAT_AREA] >= area_min]
+    if not grandes:
+        raise ValueError("não achei o indicador na foto: precisa de cor forte sobre fundo claro")
+    if len(grandes) == 1:
+        i = grandes[0]
+        return {"amostra": Regiao("amostra", rotulos == i, tuple(int(v) for v in stats[i, :4]))}
+    return segmentar(img_bgr, p)

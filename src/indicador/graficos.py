@@ -77,3 +77,53 @@ def paleta(df: pd.DataFrame, arquivo: Path, prefixo: str = ""):
     fig.tight_layout()
     fig.savefig(arquivo, dpi=150)
     plt.close(fig)
+
+
+def curva_com_amostra(cores: pd.DataFrame, pontos: dict[str, tuple[float, float, tuple]], estimativa_ph=None):
+    """Curva de referência (papel e tubo) com a foto nova marcada.
+
+    pontos: {parte: (matiz, ph_estimado_ou_None, cor_rgb_0_255)}. Devolve a figura.
+    """
+    fig, ax = plt.subplots(figsize=(7, 4.2))
+    for parte, marcador in [("tubo", "o"), ("papel", "s")]:
+        g = cores[cores.parte == parte].sort_values("ph_aproximado")
+        ax.plot(g.ph_aproximado, g.matiz_graus, color="#9AA3B5", lw=1, zorder=1)
+        ax.scatter(
+            g.ph_aproximado,
+            g.matiz_graus,
+            c=g[["cR", "cG", "cB"]].to_numpy().clip(0, 255) / 255,
+            s=90,
+            marker=marcador,
+            edgecolors="#0F1B3D",
+            linewidths=0.6,
+            zorder=2,
+            alpha=0.55,
+            label=f"referência: {parte}",
+        )
+    ax.axvspan(*FAIXA_VIRAGEM, color="#F59A2E", alpha=0.12, label="faixa de viragem (literatura)")
+    for parte, (matiz, ph, rgb) in pontos.items():
+        cor = np.clip(np.asarray(rgb, float), 0, 255) / 255
+        ax.axhline(matiz, color=cor, lw=1.5, ls="--", zorder=3)
+        if ph is not None:
+            ax.scatter(
+                [ph],
+                [matiz],
+                s=320,
+                marker="*",
+                color=cor,
+                edgecolors="#0F1B3D",
+                linewidths=1.2,
+                zorder=4,
+                label=f"sua foto ({parte}): pH ≈ {ph:.1f}".replace(".", ","),
+            )
+        else:
+            ax.text(
+                ax.get_xlim()[0] + 0.1, matiz + 1.5, f"sua foto ({parte}): {matiz:.0f}°", fontsize=9, zorder=4
+            )
+    ax.set_xlabel("pH aproximado")
+    ax.set_ylabel("ângulo de matiz h_ab (graus)")
+    ax.set_title("Onde a cor da sua foto cai na curva de referência")
+    ax.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2)
+    ax.grid(alpha=0.25)
+    fig.tight_layout()
+    return fig
