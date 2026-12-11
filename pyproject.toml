@@ -4,16 +4,19 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "indicador"
-version = "0.3.0"
+version = "0.4.0"
 description = "Medição da cor de um indicador de pH natural (cúrcuma) a partir de fotos."
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "Miguel Santos" }]
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = [
     "numpy>=1.24",
     "pandas>=2.0",
     "opencv-python-headless>=4.8",
     "matplotlib>=3.7",
+    "pillow>=10",
 ]
 
 [project.optional-dependencies]

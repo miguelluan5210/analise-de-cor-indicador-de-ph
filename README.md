@@ -29,7 +29,9 @@ Transformar uma observação de olho ("ficou alaranjado") num número comparáve
 - [Qualidade do código](#qualidade-do-código)
 - [Limitações](#limitações)
 - [Estrutura do repositório](#estrutura-do-repositório)
+- [Privacidade e uso](#privacidade-e-uso)
 - [Referências](#referências)
+- [Licença](#licença)
 - [Autor](#autor)
 
 ---
@@ -120,7 +122,7 @@ python -m indicador --dados outra_pasta --saida outra_saida
 
 ```bash
 pip install -e ".[dev]"
-pytest -q          # 44 testes
+pytest -q          # 46 testes
 ruff check src tests
 ```
 
@@ -142,6 +144,13 @@ ruff check src tests
 - A regra "papel à esquerda, tubo à direita" vale pro enquadramento dessas fotos. Na interface, uma foto com uma região só é medida como amostra única.
 - O pH da interface é uma estimativa com 6 pontos de referência. Serve pra mostrar o método, não pra substituir fita ou pHmetro.
 
+## Privacidade e uso
+
+- A foto é analisada na memória e descartada. O app não salva imagens, não tem banco de dados, login nem chave de acesso.
+- A foto original é apagada da sessão logo depois da análise; só a versão reduzida usada na tela fica até a pessoa fechar a página.
+- Fotos acima de 10 MB ou de 40 megapixels são recusadas antes de abrir.
+- É um projeto educacional, sem garantia. A leitura é aproximada e não serve pra decisões de segurança, saúde ou alimentos: pra isso, use fita indicadora ou pHmetro.
+
 ## Estrutura do repositório
 
 ```
@@ -152,6 +161,7 @@ ruff check src tests
 │   ├── componentes.py          escala de pH, resultado e textos
 │   └── estilo.css              identidade visual
 ├── .streamlit/config.toml      tema
+├── LICENSE                     MIT (código)
 ├── pyproject.toml              dependências, ferramentas e linha de comando
 ├── requirements.txt            usado pra publicar a interface
 ├── src/indicador/
@@ -164,7 +174,7 @@ ruff check src tests
 │   ├── analise.py              medição de todas as amostras
 │   ├── graficos.py             figuras
 │   └── __main__.py             python -m indicador
-├── tests/                      44 testes (pytest)
+├── tests/                      46 testes (pytest)
 ├── assets/                     telas do app
 ├── .github/workflows/          integração contínua
 ├── data/
@@ -182,6 +192,10 @@ ruff check src tests
 - BERNABÉ-PINEDA, M. *et al.* Determination of acidity constants of curcumin in aqueous solution and apparent rate constant of its decomposition. *Spectrochimica Acta Part A*, v. 60, n. 5, p. 1091–1097, 2004. (faixa de viragem e pKa)
 - GARCÍA-ELIZALDE, A.; GARCÍA-ELIZALDE, G. Hydroalcoholic extract of turmeric (*Curcuma longa* L.) as an indicator in acid-base titration of foods. *Acta Universitaria*, v. 31, e3188, 2021.
 - SHARMA, G.; WU, W.; DALAL, E. N. The CIEDE2000 color-difference formula: implementation notes, supplementary test data, and mathematical observations. *Color Research & Application*, v. 30, n. 1, p. 21–30, 2005.
+
+## Licença
+
+O código está sob a licença [MIT](LICENSE). As fotos em `data/fotos/` são do trabalho de extensão feito em grupo e não fazem parte da licença.
 
 ## Autor
 

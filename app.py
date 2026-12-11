@@ -66,6 +66,10 @@ def tela_inicio():
     )
     if st.button("Iniciar medição", type="primary", width="stretch"):
         nova_medicao()
+    ui.html(
+        '<p class="aviso-legal">A foto é analisada e descartada: nada fica salvo. '
+        "Projeto educacional, sem garantia: não use para decisões de segurança, saúde ou alimentos.</p>"
+    )
     with st.expander("Como a leitura funciona"):
         st.markdown(
             "O app separa o papel e o tubo pela cor, corrige a luz usando o fundo branco da foto e "
@@ -105,7 +109,9 @@ def tela_analise():
     try:
         resultado = analisar_foto(decodificar(st.session_state.foto_bytes), referencia())
     except ValueError as erro:
-        ir("erro", erro=str(erro))
+        ir("erro", erro=str(erro), foto_bytes=None)
+    finally:
+        st.session_state.foto_bytes = None  # não guarda a foto original na sessão
     ir("resultado", resultado=resultado)
 
 
@@ -174,9 +180,11 @@ def tela_resultado():
         )
     ui.nota(
         "Leitura aproximada, pra triagem: a referência tem 6 amostras e a câmera e a luz mudam a cor medida. "
-        "Pra um valor de laboratório, use fita ou pHmetro.",
+        "Pra um valor de laboratório, use fita ou pHmetro. Projeto educacional, sem garantia: não use pra "
+        "decisões de segurança, saúde ou alimentos.",
         "info",
     )
+    ui.html('<p class="aviso-legal">A foto foi analisada e descartada: nada fica salvo.</p>')
 
 
 # ---------------------------------------------------------------- erro
