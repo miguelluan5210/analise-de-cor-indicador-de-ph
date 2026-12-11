@@ -1,16 +1,22 @@
 # Análise de Cor de Indicador de pH · Python
 
-Medição da cor de um indicador ácido-base natural de cúrcuma a partir das fotos dos testes, com **Python** (OpenCV, pandas, NumPy, Matplotlib). O código separa o papel indicador e o tubo em cada foto, mede a cor, passa pro espaço CIELAB e relaciona com o pH de cada amostra.
+[![testes](https://github.com/miguelluan5210/analise-de-cor-indicador-de-ph/actions/workflows/testes.yml/badge.svg)](https://github.com/miguelluan5210/analise-de-cor-indicador-de-ph/actions/workflows/testes.yml)
+
+Medição da cor de um indicador ácido-base natural de cúrcuma a partir das fotos dos testes, com **Python** (OpenCV, pandas, NumPy, Matplotlib). O código separa o papel indicador e o tubo em cada foto, corrige a iluminação pelo fundo branco, mede a cor no CIELAB e relaciona o ângulo de matiz com o pH de cada amostra.
 
 > As fotos são do trabalho de extensão de Química Orgânica Reacional (Química Industrial, UNISO) que fiz em grupo. A análise em Python é minha.
 
-**In English:** Colour analysis of a natural turmeric pH indicator from photos of the lab tests, in Python (OpenCV, pandas, NumPy, Matplotlib). The code segments the indicator paper and the test tube in each photo, measures their colour in CIELAB and relates the hue angle to the pH of each sample.
+**In English:** Colour analysis of a natural turmeric pH indicator from photos of the lab tests, in Python (OpenCV, pandas, NumPy, Matplotlib). The code segments the indicator paper and the test tube in each photo, corrects the lighting using the white background, measures colour in CIELAB (hue angle and CIEDE2000) and relates it to the pH of each sample. Packaged, tested against published reference values and run in CI.
 
 ![Matiz × pH](resultados/figuras/02_matiz_vs_ph.png)
 
 ## O desafio técnico
 
-Transformar uma observação de olho ("ficou alaranjado") num número comparável. As fotos foram tiradas com celular, com iluminação e enquadramento diferentes. Em vez de marcar as regiões na mão, separo o papel e o tubo pela saturação da cor (o fundo é branco e cinza), uso a mediana dos pixels pra não pegar reflexo e sombra, e resumo a cor no **ângulo de matiz h_ab** do CIELAB, que vai de ~90° (amarelo) a ~40° (vermelho-alaranjado).
+Transformar uma observação de olho ("ficou alaranjado") num número comparável, com fotos de celular tiradas com luz e enquadramento diferentes. Três decisões resolvem isso:
+
+- **Segmentação pela cor, não por coordenada.** O fundo é branco e cinza, então o papel e o tubo são as duas maiores regiões com cor forte. Nada é marcado na mão.
+- **Correção de iluminação pelo próprio fundo.** Toda foto tem papel branco atrás do tubo. Uso esse fundo como referência de neutro e ajusto os canais no RGB linear (von Kries), o que tira boa parte do efeito do balanço de branco automático do celular.
+- **Uma métrica que resume a cor.** O ângulo de matiz h_ab do CIELAB vai de ~90° (amarelo) a ~40° (vermelho-alaranjado), e o CIEDE2000 mede o quanto cada amostra se afastou da mais ácida.
 
 ---
 
@@ -19,8 +25,10 @@ Transformar uma observação de olho ("ficou alaranjado") num número comparáve
 - [Resultado](#resultado)
 - [Como funciona](#como-funciona)
 - [Como rodar](#como-rodar)
+- [Qualidade do código](#qualidade-do-código)
 - [Limitações](#limitações)
 - [Estrutura do repositório](#estrutura-do-repositório)
+- [Referências](#referências)
 - [Autor](#autor)
 
 ---
@@ -29,21 +37,21 @@ Transformar uma observação de olho ("ficou alaranjado") num número comparáve
 
 ![Cor medida em cada teste](resultados/figuras/03_paleta.png)
 
-| Amostra | pH aproximado | Matiz do papel | Matiz do tubo |
-|---|---|---|---|
-| Suco de limão | 2,0 | 96,7° | 98,1° |
-| Vinagre | 2,5 | 96,9° | 93,5° |
-| Água | 7,0 | 95,7° | 98,5° |
-| Bicarbonato de sódio | 8,3 | 81,3° | 74,4° |
-| Sabão dissolvido | 9 a 10 | 45,4° | 46,8° |
-| Leite de magnésia | 10,5 | 72,6° | 59,8° |
+| Amostra | pH aproximado | Matiz do papel | Matiz do tubo | ΔE00 do papel vs. limão |
+|---|---|---|---|---|
+| Suco de limão | 2,0 | 98,4° | 99,8° | 0,0 |
+| Vinagre | 2,5 | 97,7° | 94,3° | 0,5 |
+| Água | 7,0 | 96,9° | 99,7° | 2,8 |
+| Bicarbonato de sódio | 8,3 | 83,0° | 76,0° | 13,8 |
+| Sabão dissolvido | 9 a 10 | 45,4° | 47,3° | 42,5 |
+| Leite de magnésia | 10,5 | 75,6° | 61,6° | 21,1 |
 
-- Do limão até a água o matiz fica entre 93° e 99°: o indicador é amarelo no ácido e no neutro.
-- No bicarbonato (pH 8,3) já cai pra 74° a 81°, o começo da viragem, dentro da faixa de 7,5 a 9 descrita na literatura.
-- No sabão chega em 45° a 47°, vermelho-alaranjado.
-- O leite de magnésia ficou menos vermelho que o sabão, o mesmo que a gente viu a olho no trabalho. Com uma foto por amostra e o pH medido só com fita, não dá pra apontar a causa a partir daqui.
+Valores depois da correção de iluminação. A cor bruta de cada foto também está em [`resultados/cores.csv`](resultados/cores.csv).
 
-A tabela completa (RGB, L\*a\*b\*, matiz e diferença de cor em relação à amostra mais ácida) está em [`resultados/cores.csv`](resultados/cores.csv).
+- Do limão até a água o matiz fica entre 94° e 100° e, no papel, o ΔE00 não passa de 3: o indicador é amarelo no ácido e no neutro.
+- No bicarbonato (pH 8,3) o matiz cai pra 76° a 83°, o começo da viragem, dentro da faixa de 7,5 a 9 descrita na literatura.
+- No sabão chega em 45° a 47°, vermelho-alaranjado, a maior mudança de cor (ΔE00 de 42,5 no papel).
+- O leite de magnésia ficou menos vermelho que o sabão, o mesmo que a gente viu a olho no trabalho. A correção de iluminação mudou o matiz em no máximo 2,9° em todas as fotos, então a diferença não vem do balanço de branco da câmera. Com uma foto por amostra e o pH medido só com fita, não dá pra apontar a causa a partir daqui.
 
 ## Como funciona
 
@@ -52,53 +60,87 @@ flowchart LR
     F[Fotos dos testes] --> S[Segmentação<br/>pixels saturados]
     S --> P[Papel]
     S --> T[Tubo]
-    P --> C[Cor mediana<br/>RGB → CIELAB]
+    S --> B[Fundo branco<br/>em volta]
+    B --> W[Ganhos por canal<br/>von Kries]
+    P --> C[Cor mediana]
     T --> C
-    C --> H[Ângulo de matiz<br/>e ΔE]
-    A[pH de cada amostra] --> G[Gráficos e tabela]
+    W --> K[Cor corrigida<br/>→ CIELAB]
+    C --> K
+    K --> H[Matiz h_ab e ΔE00]
+    A[pH de cada amostra] --> G[Tabela e gráficos]
     H --> G
 ```
 
-1. **Segmentação** (`src/cor.py`, `segmentar`): converto pra HSV, fico com os pixels de saturação e brilho altos, limpo ruído com abertura morfológica e pego as duas maiores regiões. A da esquerda é o papel e a da direita, o tubo.
-2. **Cor** (`cor_mediana`, `rgb_para_lab`): mediana dos pixels de cada região, convertida de sRGB pra CIELAB (D65).
-3. **Indicadores de cor** (`angulo_de_matiz`, `delta_e`): ângulo de matiz h_ab e diferença de cor CIE76 em relação à amostra mais ácida.
-4. **Saídas** (`analise.py`): `resultados/cores.csv` e três figuras, incluindo a conferência das regiões medidas em cada foto.
+1. **Segmentação** (`segmentacao.py`): HSV, pixels de saturação e brilho altos, abertura morfológica e as duas maiores regiões. A da esquerda é o papel e a da direita, o tubo. Se a foto não tiver duas regiões, a função para com erro em vez de medir errado.
+2. **Iluminação** (`iluminacao.py`): pega os pixels neutros e claros em volta das regiões (afastados da borda do indicador), calcula a mediana no RGB linear e o ganho de cada canal que deixa esse fundo cinza.
+3. **Cor** (`cor.py`): mediana dos pixels de cada região, ganhos aplicados, conversão sRGB → CIELAB (D65), ângulo de matiz e CIEDE2000.
+4. **Saídas** (`__main__.py`, `graficos.py`): `resultados/cores.csv` e três figuras, incluindo a conferência das regiões e do fundo usados em cada foto.
 
 ![Regiões medidas](resultados/figuras/01_regioes_medidas.png)
 
-O passo a passo com as figuras está no notebook [`notebooks/analise.ipynb`](notebooks/analise.ipynb).
+Os limiares da segmentação ficam em `config.py`, num lugar só. O passo a passo com as figuras está no notebook [`notebooks/analise.ipynb`](notebooks/analise.ipynb).
 
 ## Como rodar
 
 ```bash
 pip install -e .
-python -m indicador
+python -m indicador                      # usa data/ e grava em resultados/
+python -m indicador --dados outra_pasta --saida outra_saida
 ```
+
+## Qualidade do código
+
+```bash
+pip install -e ".[dev]"
+pytest -q          # 21 testes
+ruff check src tests
+```
+
+- **CIEDE2000** conferido contra os pares de teste publicados por Sharma, Wu e Dalal (2005), com tolerância de 0,0001.
+- **CIELAB** conferido em branco, preto e no vermelho sRGB.
+- **Segmentação e correção** testadas em imagens sintéticas: papel e tubo nas posições certas, erro quando falta região, fundo amarelado que volta a ser neutro e foto neutra que não muda.
+- **Ponta a ponta:** roda com as fotos do trabalho e confere as saídas.
+- O GitHub Actions roda lint, formatação e testes a cada push.
 
 ## Limitações
 
 - O pH de cada amostra é aproximado, aferido com fita indicadora no trabalho, e o do sabão é uma faixa (9 a 10), que usei como 9,5.
-- As fotos são de celular, sem cartão de referência de cor nem iluminação controlada, então o balanço de branco muda de uma foto pra outra. Os números servem pra comparar a tendência, não como medida colorimétrica absoluta.
-- É uma foto por amostra, sem repetição.
+- É uma foto por amostra, sem repetição, então não há como calcular incerteza.
+- A correção usa o fundo como referência de branco, mas não substitui um cartão de cor: ela corrige o balanço de branco, não a resposta de cor da câmera. Ela também só reconhece fundo levemente tingido (saturação abaixo de 40 em 255).
+- A cor do tubo depende da espessura do líquido, da concentração e da turbidez (o leite de magnésia é uma suspensão e o sabão forma espuma), então papel e tubo não são comparáveis entre si. A comparação vale entre amostras, na mesma parte.
 - No leite de magnésia, o papel tem uma faixa mais amarela no alto, perto da pinça, que entra na medição do papel.
+- A regra "papel à esquerda, tubo à direita" vale pro enquadramento dessas fotos.
 
 ## Estrutura do repositório
 
 ```
 ├── README.md
-├── analise.py               roda a análise e gera as saídas
-├── requirements.txt
-├── src/
-│   └── cor.py               segmentação, cor, CIELAB e matiz
+├── pyproject.toml              dependências, ferramentas e linha de comando
+├── src/indicador/
+│   ├── config.py               limiares da segmentação
+│   ├── segmentacao.py          papel e tubo em cada foto
+│   ├── iluminacao.py           correção pelo fundo branco
+│   ├── cor.py                  CIELAB, matiz, CIE76 e CIEDE2000
+│   ├── analise.py              medição de todas as amostras
+│   ├── graficos.py             figuras
+│   └── __main__.py             python -m indicador
+├── tests/                      21 testes (pytest)
+├── .github/workflows/          integração contínua
 ├── data/
-│   ├── amostras.csv         amostra, arquivo e pH aproximado
-│   └── fotos/               fotos dos testes
+│   ├── amostras.csv            amostra, arquivo e pH aproximado
+│   └── fotos/                  fotos dos testes
 ├── notebooks/
-│   └── analise.ipynb        passo a passo com figuras
+│   └── analise.ipynb           passo a passo com figuras
 └── resultados/
     ├── cores.csv
     └── figuras/
 ```
+
+## Referências
+
+- BERNABÉ-PINEDA, M. *et al.* Determination of acidity constants of curcumin in aqueous solution and apparent rate constant of its decomposition. *Spectrochimica Acta Part A*, v. 60, n. 5, p. 1091–1097, 2004. (faixa de viragem e pKa)
+- GARCÍA-ELIZALDE, A.; GARCÍA-ELIZALDE, G. Hydroalcoholic extract of turmeric (*Curcuma longa* L.) as an indicator in acid-base titration of foods. *Acta Universitaria*, v. 31, e3188, 2021.
+- SHARMA, G.; WU, W.; DALAL, E. N. The CIEDE2000 color-difference formula: implementation notes, supplementary test data, and mathematical observations. *Color Research & Application*, v. 30, n. 1, p. 21–30, 2005.
 
 ## Autor
 
